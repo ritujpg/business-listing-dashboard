@@ -21,24 +21,19 @@ export const apiClient = axios.create({
 export function getApiErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     if (error.code === "ERR_CANCELED") {
-      return "Request cancelled";
+      return "This action was canceled.";
     }
-    const detail = (error.response?.data as { detail?: string } | undefined)?.detail;
-    if (detail) {
-      return detail;
+    if (error.response && error.response.status >= 500) {
+      return "The dashboard is temporarily unavailable. Please try again.";
     }
     if (error.response) {
-      return `Server returned HTTP ${error.response.status}`;
+      return "We couldn't complete that action. Please try again.";
     }
     if (error.request) {
-      return "Unable to reach the FastAPI server. Please verify it is running.";
+      return "Listings are temporarily unavailable. Please try again.";
     }
-    return error.message;
   }
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return "An unexpected error occurred.";
+  return "Something went wrong. Please try again.";
 }
 
 export async function fetchDashboardSummary(): Promise<DashboardSummary> {

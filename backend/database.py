@@ -1,5 +1,6 @@
 """MySQL database connection utilities and parameterized queries (no ORM)."""
 
+import ipaddress
 import os
 from contextlib import contextmanager
 from pathlib import Path
@@ -27,6 +28,16 @@ class DatabaseConnectionError(RuntimeError):
     """Raised when connecting to or querying MySQL fails."""
 
 
+def _is_loopback_host(host: str) -> bool:
+    """Return whether a MySQL host is explicitly local to this machine."""
+    if host.rstrip(".").casefold() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 def get_db_config(include_database: bool = True) -> dict[str, Any]:
     """Build MySQL connection configuration from environment variables."""
     raw_port = os.getenv("DB_PORT", "3306").strip() or "3306"
@@ -35,15 +46,36 @@ def get_db_config(include_database: bool = True) -> dict[str, Any]:
     except ValueError as exc:
         raise DatabaseConnectionError(f"Invalid DB_PORT value: {raw_port!r}") from exc
 
+    host = os.getenv("DB_HOST", "localhost").strip() or "localhost"
+    user = os.getenv("DB_USER", "").strip()
+    password = os.getenv("DB_PASSWORD", "")
+    is_loopback = _is_loopback_host(host)
+
+    if not user:
+        raise DatabaseConnectionError("DB_USER must be explicitly configured.")
+    if not password:
+        raise DatabaseConnectionError("DB_PASSWORD must be explicitly configured.")
+    if not is_loopback and user.casefold() == "root":
+        raise DatabaseConnectionError("Remote MySQL connections must use a dedicated database account.")
+
     config: dict[str, Any] = {
-        "host": os.getenv("DB_HOST", "localhost"),
+        "host": host,
         "port": port,
-        "user": os.getenv("DB_USER", "root"),
-        "password": os.getenv("DB_PASSWORD", ""),
+        "user": user,
+        "password": password,
         "connection_timeout": 10,
     }
     if include_database:
         config["database"] = os.getenv("DB_NAME", "honeybee_db")
+    if not is_loopback:
+        ssl_ca = os.getenv("DB_SSL_CA", "").strip()
+        if not ssl_ca:
+            raise DatabaseConnectionError("DB_SSL_CA must be configured for remote MySQL connections.")
+        config.update(
+            ssl_ca=ssl_ca,
+            ssl_verify_cert=True,
+            ssl_verify_identity=True,
+        )
     return config
 
 
@@ -78,11 +110,17 @@ def get_db_cursor(
         if conn is not None and conn.is_connected():
             conn.rollback()
         raise DatabaseConnectionError(f"MySQL operation failed: {exc.msg}") from exc
-    finally:
-        if cursor is not None:
-            cursor.close()
+    except Exception:
         if conn is not None and conn.is_connected():
-            conn.close()
+            conn.rollback()
+        raise
+    finally:
+        try:
+            if cursor is not None:
+                cursor.close()
+        finally:
+            if conn is not None and conn.is_connected():
+                conn.close()
 
 
 def fetch_one(query: str, params: Sequence[Any] | None = None) -> dict[str, Any] | None:

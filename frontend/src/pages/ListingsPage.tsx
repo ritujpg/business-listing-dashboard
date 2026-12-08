@@ -46,8 +46,8 @@ export function ListingsPage({
         onFilterChange={onFilterChange}
         onResetFilters={onResetFilters}
         onRetry={onRetry}
-        title="All Business Listings"
-        subtitle="Browse, search, and filter every validated business record from MySQL"
+        title="Browse Listings"
+        subtitle="Explore, search and filter business listings across cities and categories."
       />
     </div>
   );

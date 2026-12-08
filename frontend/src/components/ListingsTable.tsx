@@ -41,7 +41,7 @@ export function ListingsTable({
   onResetFilters,
   onRetry,
   title = "Business Listings Directory",
-  subtitle = "Search and filter verified business records stored in MySQL",
+  subtitle = "Explore, search and filter business listings across cities and categories.",
 }: ListingsTableProps) {
   const hasActiveFilters = Boolean(
     filters.search || filters.city || filters.category || filters.source
@@ -155,7 +155,7 @@ export function ListingsTable({
           </div>
           <div>
             <p className="text-sm font-medium text-slate-900">
-              Failed to load listings
+              Something went wrong.
             </p>
             <p className="text-xs text-slate-500 mt-1">{error}</p>
           </div>
@@ -185,7 +185,7 @@ export function ListingsTable({
             <p className="text-xs text-slate-500 mt-1">
               {hasActiveFilters
                 ? "Try clearing or adjusting your search and filter criteria."
-                : "No records are currently stored in listing_master."}
+                : "No business listings are available yet."}
             </p>
           </div>
           {hasActiveFilters && (

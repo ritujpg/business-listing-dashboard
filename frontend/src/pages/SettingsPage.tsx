@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Database, Globe, Server, XCircle } from "lucide-react";
-import { API_BASE_URL, fetchApiHealth } from "../services/api";
+import { Building2, CheckCircle2, XCircle } from "lucide-react";
+import { fetchApiHealth } from "../services/api";
 import type { DashboardSummary } from "../types/listing";
 
 interface SettingsPageProps {
@@ -36,45 +36,32 @@ export function SettingsPage({
     <div className="max-w-3xl space-y-6">
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2.5">
-          <Server className="w-5 h-5 text-slate-700" />
+          <Building2 className="w-5 h-5 text-slate-700" />
           <h2 className="text-sm font-semibold text-slate-900">
-            API & Environment Configuration
+            Dashboard Status
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-              <Globe className="w-3.5 h-3.5" />
-              Backend Base URL
-            </div>
-            <p className="text-sm font-mono text-slate-900 mt-1.5 break-all">
-              {API_BASE_URL}
-            </p>
+        <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+            Dashboard availability
           </div>
-
-          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-              <Database className="w-3.5 h-3.5" />
-              FastAPI Service Status
-            </div>
-            <div className="mt-1.5 flex items-center gap-2 text-sm font-medium">
-              {healthStatus === "checking" && (
-                <span className="text-slate-500">Checking connection...</span>
-              )}
-              {healthStatus === "online" && (
-                <>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span className="text-emerald-700">Connected (HTTP 200)</span>
-                </>
-              )}
-              {healthStatus === "offline" && (
-                <>
-                  <XCircle className="w-4 h-4 text-red-600" />
-                  <span className="text-red-700">Unreachable</span>
-                </>
-              )}
-            </div>
+          <div className="mt-1.5 flex items-center gap-2 text-sm font-medium">
+            {healthStatus === "checking" && (
+              <span className="text-slate-500">Checking availability...</span>
+            )}
+            {healthStatus === "online" && (
+              <>
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span className="text-emerald-700">Available</span>
+              </>
+            )}
+            {healthStatus === "offline" && (
+              <>
+                <XCircle className="w-4 h-4 text-red-600" />
+                <span className="text-red-700">Temporarily unavailable</span>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -82,10 +69,10 @@ export function SettingsPage({
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-slate-900">
-            Display Preferences
+            Browsing Preferences
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Configure client-side table pagination defaults (UI preferences).
+            Choose how many listings to show on each page.
           </p>
         </div>
 
@@ -95,7 +82,7 @@ export function SettingsPage({
               Default listings per page
             </p>
             <p className="text-xs text-slate-500">
-              Controls how many business records load per page in the directory table.
+              Choose how many listings appear on each page.
             </p>
           </div>
           <select
@@ -114,12 +101,12 @@ export function SettingsPage({
       {summary && (
         <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs">
           <h2 className="text-sm font-semibold text-slate-900">
-            Dataset Snapshot
+            Directory Overview
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Currently tracking {summary.total_businesses.toLocaleString()} listings
+            Your directory includes {summary.total_businesses.toLocaleString()} businesses
             across {summary.total_cities} cities, {summary.total_categories}{" "}
-            categories, and {summary.total_sources} directory sources.
+            categories, and {summary.total_sources} listing sources.
           </p>
         </div>
       )}

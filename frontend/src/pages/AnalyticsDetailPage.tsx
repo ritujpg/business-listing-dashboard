@@ -26,21 +26,21 @@ export function AnalyticsDetailPage({
 }: AnalyticsDetailPageProps) {
   const config = {
     cities: {
-      chartTitle: "City-wise Business Listings",
-      chartSubtitle: "Distribution of verified businesses across cities",
-      tableTitle: "City Breakdown",
+      chartTitle: "Businesses by City",
+      chartSubtitle: "Explore business listings across cities.",
+      tableTitle: "Businesses by City",
       dimension: "City",
     },
     categories: {
-      chartTitle: "Category-wise Business Listings",
-      chartSubtitle: "Distribution of verified businesses across categories",
-      tableTitle: "Category Breakdown",
+      chartTitle: "Businesses by Category",
+      chartSubtitle: "Explore listings across business categories.",
+      tableTitle: "Businesses by Category",
       dimension: "Category",
     },
     sources: {
-      chartTitle: "Source-wise Business Listings",
-      chartSubtitle: "Share of records collected from each directory source",
-      tableTitle: "Source Breakdown",
+      chartTitle: "Listings by Source",
+      chartSubtitle: "See how listings are distributed by source.",
+      tableTitle: "Listings by Source",
       dimension: "Source",
     },
   }[mode];

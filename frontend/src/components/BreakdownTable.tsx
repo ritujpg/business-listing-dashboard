@@ -17,6 +17,12 @@ export function BreakdownTable({
   onSelectValue,
 }: BreakdownTableProps) {
   const total = items.reduce((sum, item) => sum + item.count, 0);
+  const dimensionPlural =
+    dimensionLabel === "City"
+      ? "cities"
+      : dimensionLabel === "Category"
+        ? "categories"
+        : "sources";
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
@@ -25,7 +31,7 @@ export function BreakdownTable({
           <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
           <p className="text-xs text-slate-500 mt-0.5">
             {total.toLocaleString()} total businesses across {items.length}{" "}
-            {dimensionLabel.toLowerCase()}
+            {dimensionPlural}
           </p>
         </div>
       </div>
@@ -38,7 +44,7 @@ export function BreakdownTable({
         </div>
       ) : items.length === 0 ? (
         <div className="p-8 text-center text-sm text-slate-500">
-          No breakdown records available.
+          No businesses to show yet.
         </div>
       ) : (
         <div className="overflow-x-auto">

@@ -37,7 +37,7 @@ function ChartSkeleton({ heightClass }: { heightClass: string }) {
     >
       <div className="flex flex-col items-center gap-2">
         <div className="w-6 h-6 border-2 border-slate-300 border-t-blue-600 rounded-full animate-spin" />
-        <span className="text-xs text-slate-500">Loading chart data...</span>
+        <span className="text-xs text-slate-500">Loading chart...</span>
       </div>
     </div>
   );
@@ -48,7 +48,7 @@ function ChartEmpty({ heightClass }: { heightClass: string }) {
     <div
       className={`${heightClass} w-full rounded-lg bg-slate-50 border border-dashed border-slate-200 flex items-center justify-center`}
     >
-      <p className="text-xs text-slate-500">No chart data available.</p>
+      <p className="text-xs text-slate-500">No listings available yet.</p>
     </div>
   );
 }
@@ -268,24 +268,24 @@ export function ChartsSection({
     >
       <div className="lg:col-span-5">
         <CityBarChartCard
-          title="City-wise Distribution"
-          subtitle="Business listings grouped by metropolitan market"
+          title="Businesses by City"
+          subtitle="Compare listing coverage across cities."
           data={cityCounts}
           loading={loading}
         />
       </div>
       <div className="lg:col-span-4">
         <CategoryBarChartCard
-          title="Category-wise Distribution"
-          subtitle="Listings across industry verticals"
+          title="Businesses by Category"
+          subtitle="Explore listings across business categories."
           data={categoryCounts}
           loading={loading}
         />
       </div>
       <div className="lg:col-span-3">
         <SourceDonutChartCard
-          title="Source-wise Share"
-          subtitle="Records by directory origin"
+          title="Listings by Source"
+          subtitle="See how listings are distributed by source."
           data={sourceCounts}
           loading={loading}
         />

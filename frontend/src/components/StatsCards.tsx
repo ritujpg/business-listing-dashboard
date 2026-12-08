@@ -1,4 +1,4 @@
-import { Building2, Database, MapPin, Tags } from "lucide-react";
+import { Building2, Globe2, MapPin, Tags } from "lucide-react";
 import type { DashboardSummary } from "../types/listing";
 
 interface StatsCardsProps {
@@ -11,7 +11,7 @@ export function StatsCards({ summary, loading }: StatsCardsProps) {
     {
       label: "Total Businesses",
       value: summary?.total_businesses,
-      description: "Verified directory records",
+      description: "Businesses in your directory",
       icon: Building2,
       accent: "bg-blue-50 text-blue-600 border-blue-100",
     },
@@ -30,10 +30,10 @@ export function StatsCards({ summary, loading }: StatsCardsProps) {
       accent: "bg-indigo-50 text-indigo-600 border-indigo-100",
     },
     {
-      label: "Total Sources",
+      label: "Listing Sources",
       value: summary?.total_sources,
-      description: "Connected directory feeds",
-      icon: Database,
+      description: "Sources represented in your listings",
+      icon: Globe2,
       accent: "bg-amber-50 text-amber-600 border-amber-100",
     },
   ];

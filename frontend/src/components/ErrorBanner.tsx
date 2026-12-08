@@ -15,7 +15,7 @@ export function ErrorBanner({ message, onRetry }: ErrorBannerProps) {
         <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
         <div>
           <p className="text-sm font-medium text-red-900">
-            Unable to load data from backend
+            Something went wrong.
           </p>
           <p className="text-xs text-red-700 mt-0.5">{message}</p>
         </div>

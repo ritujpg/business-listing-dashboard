@@ -1,153 +1,173 @@
 # Business Listing Dashboard
 
-A full-stack Business Listing Dashboard for collecting, storing, managing, and visualizing business directory records using **React (TypeScript + Tailwind CSS)**, **FastAPI**, and **MySQL** (`mysql-connector-python` with parameterized SQL queries—no ORM/SQLAlchemy).
+A full-stack dashboard for searching and exploring business listings stored in MySQL. The application uses React and TypeScript, FastAPI, and direct parameterized SQL through `mysql-connector-python`. It does not use SQLAlchemy or another ORM.
 
----
+## Technology
 
-## Technology Stack
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Recharts, Axios, Lucide React
+- **Backend:** Python 3.10+, FastAPI, Pydantic, Uvicorn, `mysql-connector-python`
+- **Collection:** Requests, BeautifulSoup4, `urllib.robotparser`
+- **Database:** MySQL 8+, database `honeybee_db`, table `listing_master`
 
-### Frontend
-- **React.js** (with **TypeScript** & Vite)
-- **Tailwind CSS**
-- **Recharts** (City, Category, and Source analytics charts)
-- **Axios** (HTTP API client)
-- **Lucide React** (Icons)
-
-### Backend
-- **Python 3**
-- **FastAPI** & **Uvicorn**
-- **Pydantic** (Request/response validation)
-- **MySQL Connector/Python** (Direct parameterized SQL; no SQLAlchemy/ORM)
-- **Python-dotenv**
-
-### Database
-- **MySQL** (`honeybee_db` / `listing_master`)
-- **MySQL Workbench** (Recommended for schema inspection & management)
-
-### Web Scraping
-- **Python Requests**
-- **BeautifulSoup4**
-
----
-
-## Project Directory Structure
+## Architecture
 
 ```text
-business-listing-dashboard/
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   │   └── api.ts
-│   │   ├── hooks/
-│   │   ├── assets/
-│   │   ├── App.tsx
-│   │   ├── main.tsx
-│   │   └── index.css
-│   ├── public/
-│   ├── index.html
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── tsconfig.app.json
-│   ├── tsconfig.node.json
-│   └── vite.config.ts
-├── backend/
-│   ├── main.py
-│   ├── database.py
-│   ├── models.py
-│   ├── schemas.py
-│   ├── requirements.txt
-│   ├── routes/
-│   │   ├── __init__.py
-│   │   ├── listings.py
-│   │   └── dashboard.py
-│   └── scraper/
-│       ├── __init__.py
-│       ├── scraper.py
-│       └── data_cleaner.py
-├── database/
-│   └── listing_master.sql
-├── .env.example
-├── .gitignore
-└── README.md
+Public directory pages
+    -> robots.txt check and rate-limited scraper
+    -> HTML extraction, normalization, validation, in-memory deduplication
+    -> parameterized MySQL INSERT IGNORE (only when the scraper is run without --dry-run)
+
+MySQL listing_master
+    -> FastAPI routes and parameterized SELECT queries
+    -> React hooks and Axios API client
+    -> Overview, listings, and analytics screens
 ```
 
----
+The backend is organized into `routes/` for the HTTP API, `database.py` for MySQL configuration and queries, `schemas.py` for Pydantic validation, and `scraper/` for collection and cleaning. The frontend separates pages, reusable components, hooks, API services, and shared TypeScript types.
 
-## Prerequisites
+## Requirements
 
-- **Node.js** (v18+ recommended) and **npm**
-- **Python** (3.10+) and `pip`
-- **MySQL Server** (8.0+ recommended) & **MySQL Workbench**
+- Python 3.10 or later and pip
+- Node.js 18 or later and npm
+- MySQL 8 or later, with an existing `honeybee_db.listing_master` table
 
----
+## Installation and configuration
 
-## Installation & Setup
+### Backend
 
-### 1. Environment Variables
+From the project directory in PowerShell:
 
-Copy `.env.example` to `backend/.env` (or root `.env`) and configure your MySQL credentials:
-
-```env
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your_mysql_password_here
-DB_NAME=honeybee_db
+```powershell
+Copy-Item backend\.env.example backend\.env
 ```
 
-For the frontend, create `frontend/.env` with:
+Edit `backend\.env` locally and set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`. Use a dedicated least-privilege MySQL account; missing user/password values fail closed. For non-local MySQL hosts, set `DB_SSL_CA` to the trusted CA certificate path; the connector verifies the certificate and host identity. Loopback MySQL is allowed without TLS for local development.
 
-```env
-VITE_API_BASE_URL=http://localhost:8000
+Set `BULK_INSERT_API_KEY` to a randomly generated secret to enable the bulk-write endpoint. Generate one locally with:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-### 2. Database Configuration (Phase 2)
+The value is read from the ignored `.env` file and must never be committed or shared. If it is unset, bulk submissions remain disabled. Never commit or share `.env` files; Git ignores them.
 
-Execute `database/listing_master.sql` in MySQL Workbench or the MySQL CLI to create the `honeybee_db` database and `listing_master` table.
+Create the virtual environment and install the backend dependencies:
 
-### 3. Backend Setup
-
-```bash
-cd backend
+```powershell
+Set-Location backend
 python -m venv .venv
-# Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
 ```
 
-FastAPI Swagger documentation is available at `http://localhost:8000/docs`.
+`CORS_ORIGINS` can be set in `backend\.env` as a comma-separated list. Its default allows the Vite development server on localhost.
 
-### 4. Frontend Setup
+### Frontend
 
-```bash
-cd frontend
+From the project directory:
+
+```powershell
+Copy-Item frontend\.env.example frontend\.env
+Set-Location frontend
 npm install
+```
+
+Set `VITE_API_BASE_URL` in `frontend\.env` if the backend is not at `http://localhost:8000`.
+
+### Existing database safety
+
+The schema script at `database/listing_master.sql` is for initial database setup only. **If `honeybee_db` or `listing_master` already exists, do not run the script as part of setup or Phase 6.** This project does not require migrations for normal operation. The dashboard reads existing records; its scraper and bulk API can add rows, so do not run a write operation against a production database unless that is explicitly intended.
+
+## Run the application
+
+Start the backend from the `backend` directory:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
+
+In another terminal, start the frontend:
+
+```powershell
+Set-Location frontend
 npm run dev
 ```
 
-The React dashboard runs at `http://localhost:5173`.
+Open `http://localhost:5173`. FastAPI's interactive API documentation is at `http://localhost:8000/docs`.
 
----
+For a production frontend bundle, run `npm run build` in `frontend`; serve the generated `frontend/dist/` with your chosen static web server.
 
-## API Endpoints (Planned / Implemented Across Phases)
+## Verify and test
 
-- `GET /health` — Service health check
-- `POST /api/listings/bulk` — Bulk insert validated business listings *(Phase 4)*
-- `GET /api/listings` — Paginated, searchable, and filterable business listings *(Phase 4)*
-- `GET /api/dashboard/summary` — Total listings, cities, categories, and sources *(Phase 4)*
-- `GET /api/dashboard/cities` — City-wise business counts *(Phase 4)*
-- `GET /api/dashboard/categories` — Category-wise business counts *(Phase 4)*
-- `GET /api/dashboard/sources` — Source-wise business counts *(Phase 4)*
+Run the backend unit tests from `backend`:
 
----
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -v -p "test_*.py"
+```
 
-## Web Scraping Approach
+The scraper and database utility tests use fixture inputs and mocked persistence; they do not make public web requests or write to MySQL. `python test_db.py` is a read-only connectivity and row-count check. The application health endpoint `GET /health/db` also performs a lightweight read-only query.
 
-*(To be detailed upon completion of Phase 3 & Phase 7, including permitted source selection, robots.txt/rate-limit compliance, data cleaning, deduplication, and explicit handling of real vs. sample data if sources block automated requests.)*
+Run the frontend type-check and production build from `frontend`:
 
-## Challenges Faced
+```powershell
+npm run build
+```
 
-*(To be documented during development and finalized in Phase 7.)*
+## Scraping and data handling
+
+The scraper currently targets Sulekha and Hotfrog India pages for selected Indian cities and business categories. Before fetching a listing URL it checks the site's `robots.txt`; it uses a descriptive user agent, request timeouts, and a configurable delay. A source may block or change its page structure; blocked pages are skipped rather than bypassed.
+
+Extracted records pass through `scraper/data_cleaner.py`, which trims and normalizes text, maps known city/category aliases, validates required fields, cleans optional phone/address values, and removes duplicates in memory. The database has a unique key on business name, city, and source prefixes. Persistence uses parameterized `INSERT IGNORE` statements and reports rows inserted versus duplicates skipped.
+
+Use the scraper's `--dry-run` option to collect and clean records without database inserts. The optional `--allow-sample-fallback` flag is disabled by default; it generates explicitly labelled synthetic records and should not be enabled when working with the real dataset. A normal scraper run can write records to MySQL. Do not run it against the existing database unless adding new scraped records is specifically intended.
+
+Example dry run (may make requests to the configured public sources):
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m scraper.scraper --dry-run --target 600
+```
+
+The scraper's HTML selectors are source-layout dependent and may need maintenance if a site changes its pages. Follow the source's terms and access policies as well as `robots.txt`; stop collection if a source blocks requests.
+
+## API reference
+
+All routes are served by FastAPI on port `8000`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Application health without a database query |
+| `GET` | `/health/db` | Read-only database connectivity check |
+| `GET` | `/api/dashboard/summary` | Listing total and distinct city/category/source totals |
+| `GET` | `/api/dashboard/city-counts` | Counts grouped by city |
+| `GET` | `/api/dashboard/category-counts` | Counts grouped by category |
+| `GET` | `/api/dashboard/source-counts` | Counts grouped by source |
+| `GET` | `/api/listings` | Paginated listings with optional search and filters |
+| `POST` | `/api/listings/bulk` | Authenticated bulk insert; skips duplicates |
+
+`GET /api/listings` accepts `page` (1-based, default 1), `page_size` (1-100, default 20), `search` (up to 150 characters), and exact `city`, `category`, and `source` filters. Search matches business name, address, or category. Invalid page values, overlong values, and malformed bulk payloads receive HTTP 422. Database availability errors return HTTP 503.
+
+The shorter dashboard aliases `/api/dashboard/cities`, `/api/dashboard/categories`, and `/api/dashboard/sources` remain available for compatibility.
+
+The bulk endpoint is a write operation and requires `Authorization: Bearer <BULK_INSERT_API_KEY>`. Do not use it as a demo/test request against the live database; test suites should mock persistence or use an isolated test database.
+
+## Demo walkthrough
+
+1. Configure the backend and frontend environment files, then start MySQL, FastAPI, and Vite.
+2. Open the dashboard and confirm that the overview cards and charts load from the existing database.
+3. Use the listings page to search, paginate, and apply city/category/source filters. A search with no matches demonstrates the empty state.
+4. Open city, category, or source analytics and select a group to drill down into matching listings.
+5. To demonstrate recovery, stop FastAPI and use the UI retry control, then restart it and retry. Do not use the bulk endpoint or run the scraper against a live database for a read-only demo.
+
+## Phase 6 verification snapshot
+
+At the start of Phase 6, read-only MySQL queries confirmed **690 rows** in `listing_master`. Source totals were Sulekha 426 and Hotfrog India 264. City totals were Delhi 129, Bangalore 128, Mumbai 123, Hyderabad 115, Pune 98, and Chennai 97. Category totals were Restaurants 178, Hotels 176, Dentists 170, Gyms & Fitness 136, and Schools 30. These are an audit snapshot, not seeded or mock records.
+
+## Challenges and operational notes
+
+- Scraping depends on public-site availability, access rules, and HTML selectors; successful requests do not guarantee that a page contains extractable listings.
+- Prefix-based database deduplication may treat similarly named businesses as duplicates; review the unique key before changing deduplication behavior.
+- Keep credentials in ignored local `.env` files. The checked-in `.env.example` files contain placeholders only.
+- No ORM is used. MySQL values are passed as connector parameters; only allowlisted grouping column names are interpolated into aggregate SQL.
+- Dashboard sections load on demand to keep individual production chunks small. Check build output after dependency changes; Vite reports chunks over its 500 kB advisory threshold.

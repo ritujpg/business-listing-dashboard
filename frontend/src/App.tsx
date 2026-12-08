@@ -1,37 +1,54 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Header } from "./components/Header";
 import { Sidebar, type NavSection } from "./components/Sidebar";
 import { useDashboardData } from "./hooks/useDashboardData";
 import { useListings, type ListingFilters } from "./hooks/useListings";
-import { AnalyticsDetailPage } from "./pages/AnalyticsDetailPage";
-import { ListingsPage } from "./pages/ListingsPage";
-import { OverviewPage } from "./pages/OverviewPage";
-import { SettingsPage } from "./pages/SettingsPage";
+
+const AnalyticsDetailPage = lazy(() =>
+  import("./pages/AnalyticsDetailPage").then(({ AnalyticsDetailPage }) => ({
+    default: AnalyticsDetailPage,
+  }))
+);
+const ListingsPage = lazy(() =>
+  import("./pages/ListingsPage").then(({ ListingsPage }) => ({
+    default: ListingsPage,
+  }))
+);
+const OverviewPage = lazy(() =>
+  import("./pages/OverviewPage").then(({ OverviewPage }) => ({
+    default: OverviewPage,
+  }))
+);
+const SettingsPage = lazy(() =>
+  import("./pages/SettingsPage").then(({ SettingsPage }) => ({
+    default: SettingsPage,
+  }))
+);
 
 const SECTION_META: Record<NavSection, { title: string; subtitle: string }> = {
   overview: {
     title: "Overview",
-    subtitle: "Live business directory metrics, analytics, and searchable records",
+    subtitle: "Your business directory at a glance.",
   },
   listings: {
-    title: "All Listings",
-    subtitle: "Search, filter, and paginate verified business records from MySQL",
+    title: "Browse Listings",
+    subtitle: "Explore, search and filter business listings across cities and categories.",
   },
   sources: {
-    title: "Source Analytics",
-    subtitle: "Directory coverage and volume breakdown by collection source",
+    title: "Listings by Source",
+    subtitle: "Compare listings across their directory sources.",
   },
   cities: {
-    title: "City Analytics",
-    subtitle: "Business distribution across Indian metropolitan markets",
+    title: "Explore by City",
+    subtitle: "Discover businesses across the markets you serve.",
   },
   categories: {
-    title: "Category Analytics",
-    subtitle: "Vertical breakdown across restaurant, hospitality, health, and service sectors",
+    title: "Businesses by Category",
+    subtitle: "Compare coverage across business categories.",
   },
   settings: {
-    title: "Settings",
-    subtitle: "API connectivity status and dashboard display preferences",
+    title: "Preferences",
+    subtitle: "Choose how business listings appear in your dashboard.",
   },
 };
 
@@ -117,84 +134,95 @@ function App() {
         />
 
         <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
-          {activeSection === "overview" && (
-            <OverviewPage
-              summary={dashboard.summary}
-              cityCounts={dashboard.cityCounts}
-              categoryCounts={dashboard.categoryCounts}
-              sourceCounts={dashboard.sourceCounts}
-              dashboardLoading={dashboard.loading}
-              dashboardError={dashboard.error}
-              onRetryDashboard={() => void dashboard.refresh()}
-              listings={listings.items}
-              listingsTotal={listings.total}
-              listingsTotalPages={listings.totalPages}
-              listingsLoading={listings.loading}
-              listingsError={listings.error}
-              filters={filters}
-              onFilterChange={handleFilterChange}
-              onResetFilters={handleResetFilters}
-              onRetryListings={listings.refresh}
-            />
-          )}
+          <Suspense
+            fallback={
+              <div
+                role="status"
+                className="min-h-64 flex items-center justify-center text-sm text-slate-500"
+              >
+                Loading your view...
+              </div>
+            }
+          >
+            {activeSection === "overview" && (
+              <OverviewPage
+                summary={dashboard.summary}
+                cityCounts={dashboard.cityCounts}
+                categoryCounts={dashboard.categoryCounts}
+                sourceCounts={dashboard.sourceCounts}
+                dashboardLoading={dashboard.loading}
+                dashboardError={dashboard.error}
+                onRetryDashboard={() => void dashboard.refresh()}
+                listings={listings.items}
+                listingsTotal={listings.total}
+                listingsTotalPages={listings.totalPages}
+                listingsLoading={listings.loading}
+                listingsError={listings.error}
+                filters={filters}
+                onFilterChange={handleFilterChange}
+                onResetFilters={handleResetFilters}
+                onRetryListings={listings.refresh}
+              />
+            )}
 
-          {activeSection === "listings" && (
-            <ListingsPage
-              listings={listings.items}
-              total={listings.total}
-              totalPages={listings.totalPages}
-              loading={listings.loading}
-              error={listings.error}
-              filters={filters}
-              cityCounts={dashboard.cityCounts}
-              categoryCounts={dashboard.categoryCounts}
-              sourceCounts={dashboard.sourceCounts}
-              onFilterChange={handleFilterChange}
-              onResetFilters={handleResetFilters}
-              onRetry={listings.refresh}
-            />
-          )}
+            {activeSection === "listings" && (
+              <ListingsPage
+                listings={listings.items}
+                total={listings.total}
+                totalPages={listings.totalPages}
+                loading={listings.loading}
+                error={listings.error}
+                filters={filters}
+                cityCounts={dashboard.cityCounts}
+                categoryCounts={dashboard.categoryCounts}
+                sourceCounts={dashboard.sourceCounts}
+                onFilterChange={handleFilterChange}
+                onResetFilters={handleResetFilters}
+                onRetry={listings.refresh}
+              />
+            )}
 
-          {activeSection === "cities" && (
-            <AnalyticsDetailPage
-              mode="cities"
-              items={dashboard.cityCounts}
-              loading={dashboard.loading}
-              error={dashboard.error}
-              onRetry={() => void dashboard.refresh()}
-              onDrillDown={(val) => handleDrillDown("city", val)}
-            />
-          )}
+            {activeSection === "cities" && (
+              <AnalyticsDetailPage
+                mode="cities"
+                items={dashboard.cityCounts}
+                loading={dashboard.loading}
+                error={dashboard.error}
+                onRetry={() => void dashboard.refresh()}
+                onDrillDown={(val) => handleDrillDown("city", val)}
+              />
+            )}
 
-          {activeSection === "categories" && (
-            <AnalyticsDetailPage
-              mode="categories"
-              items={dashboard.categoryCounts}
-              loading={dashboard.loading}
-              error={dashboard.error}
-              onRetry={() => void dashboard.refresh()}
-              onDrillDown={(val) => handleDrillDown("category", val)}
-            />
-          )}
+            {activeSection === "categories" && (
+              <AnalyticsDetailPage
+                mode="categories"
+                items={dashboard.categoryCounts}
+                loading={dashboard.loading}
+                error={dashboard.error}
+                onRetry={() => void dashboard.refresh()}
+                onDrillDown={(val) => handleDrillDown("category", val)}
+              />
+            )}
 
-          {activeSection === "sources" && (
-            <AnalyticsDetailPage
-              mode="sources"
-              items={dashboard.sourceCounts}
-              loading={dashboard.loading}
-              error={dashboard.error}
-              onRetry={() => void dashboard.refresh()}
-              onDrillDown={(val) => handleDrillDown("source", val)}
-            />
-          )}
+            {activeSection === "sources" && (
+              <AnalyticsDetailPage
+                mode="sources"
+                items={dashboard.sourceCounts}
+                loading={dashboard.loading}
+                error={dashboard.error}
+                onRetry={() => void dashboard.refresh()}
+                onDrillDown={(val) => handleDrillDown("source", val)}
+              />
+            )}
 
-          {activeSection === "settings" && (
-            <SettingsPage
-              defaultPageSize={defaultPageSize}
-              onChangeDefaultPageSize={handleChangeDefaultPageSize}
-              summary={dashboard.summary}
-            />
-          )}
+            {activeSection === "settings" && (
+              <SettingsPage
+                defaultPageSize={defaultPageSize}
+                onChangeDefaultPageSize={handleChangeDefaultPageSize}
+                summary={dashboard.summary}
+              />
+            )}
+          </Suspense>
         </main>
       </div>
     </div>

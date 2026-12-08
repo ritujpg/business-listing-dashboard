@@ -41,7 +41,7 @@ export function Header({
       <div className="flex items-center gap-3 shrink-0">
         {typeof totalBusinesses === "number" && (
           <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 tabular-nums">
-            {totalBusinesses.toLocaleString()} records indexed
+            {totalBusinesses.toLocaleString()} businesses
           </span>
         )}
         <button

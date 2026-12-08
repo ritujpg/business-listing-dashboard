@@ -1,9 +1,12 @@
 """Business listings API endpoints (using parameterized MySQL queries, no ORM)."""
 
 import math
+import os
+import secrets
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from database import DatabaseConnectionError, bulk_insert_listings, get_paginated_listings
 from schemas import (
@@ -14,10 +17,33 @@ from schemas import (
 )
 
 router = APIRouter()
+_bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def require_bulk_api_key(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+) -> None:
+    """Authorize bulk writes with a configured bearer key; disable writes when unset."""
+    expected_key = os.getenv("BULK_INSERT_API_KEY", "")
+    if not expected_key:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Bulk listing submissions are not enabled.",
+        )
+    if credentials is None or not secrets.compare_digest(
+        credentials.credentials.encode("utf-8"),
+        expected_key.encode("utf-8"),
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="A valid submission key is required.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
 
 @router.post(
     "/bulk",
+    dependencies=[Depends(require_bulk_api_key)],
     response_model=BulkInsertStats,
     status_code=status.HTTP_201_CREATED,
     summary="Bulk insert business listings",

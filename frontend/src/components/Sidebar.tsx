@@ -2,7 +2,7 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
-  Database,
+  Globe2,
   LayoutDashboard,
   ListFilter,
   MapPin,
@@ -34,11 +34,11 @@ const NAV_ITEMS: Array<{
   icon: typeof LayoutDashboard;
 }> = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "listings", label: "All Listings", icon: ListFilter },
-  { id: "sources", label: "Source Analytics", icon: Database },
-  { id: "cities", label: "City Analytics", icon: MapPin },
-  { id: "categories", label: "Category Analytics", icon: Tags },
-  { id: "settings", label: "Settings", icon: Settings },
+  { id: "listings", label: "Browse Listings", icon: ListFilter },
+  { id: "sources", label: "Listings by Source", icon: Globe2 },
+  { id: "cities", label: "Explore by City", icon: MapPin },
+  { id: "categories", label: "Businesses by Category", icon: Tags },
+  { id: "settings", label: "Preferences", icon: Settings },
 ];
 
 export function Sidebar({
@@ -165,8 +165,8 @@ export function Sidebar({
 
         {!collapsed && (
           <div className="px-4 py-3 border-t border-slate-800 text-[11px] text-slate-400">
-            <p className="font-medium text-slate-300">Honeybee Directory DB</p>
-            <p>FastAPI + MySQL Analytics</p>
+            <p className="font-medium text-slate-300">Honeybee Business Directory</p>
+            <p>Business insights for every market</p>
           </div>
         )}
       </aside>

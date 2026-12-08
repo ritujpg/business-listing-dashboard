@@ -1,4 +1,4 @@
-"""Secure local terminal helper to set DB_PASSWORD in backend/.env using getpass."""
+"""Secure local terminal helper to set the configured MySQL account password."""
 
 import getpass
 import shutil
@@ -12,7 +12,7 @@ ENV_EXAMPLE_PATH = BACKEND_DIR / ".env.example"
 
 
 def main() -> int:
-    """Prompt locally for MySQL password without echoing and save it to backend/.env."""
+    """Prompt for the configured MySQL account password without echoing."""
     if not ENV_PATH.exists():
         if not ENV_EXAMPLE_PATH.exists():
             print("ERROR: Neither backend/.env nor backend/.env.example was found.")
@@ -24,7 +24,7 @@ def main() -> int:
         print("DB_PASSWORD is already configured in backend/.env. No changes made.")
         return 0
 
-    password = getpass.getpass("Enter MySQL root password (input hidden): ")
+    password = getpass.getpass("Enter MySQL account password (input hidden): ")
     if not password:
         print("No password entered. backend/.env was not modified.")
         return 1
