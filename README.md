@@ -149,21 +149,48 @@ The schema script is for a new database and the full dump is for restoring into 
 
 ## Run the application
 
-Start the backend from the `backend` directory:
+From the project root, install the root process runner and frontend dependencies once:
 
 ```powershell
+npm install
+npm --prefix frontend install
+```
+
+The backend virtual environment is `backend\.venv`. If it has not been created yet, set it up once:
+
+```powershell
+Set-Location backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Set-Location ..
+```
+
+Start the MySQL service, FastAPI backend, and Vite frontend together from the project root:
+
+```powershell
+npm run dev
+```
+
+The startup script checks Windows service `MySQL80` and attempts to start it if needed. If Windows denies permission, open PowerShell as Administrator, run `Start-Service -Name 'MySQL80'`, then retry. The script does not stop MySQL when the application exits.
+
+The launcher binds the frontend's existing Vite CLI to `127.0.0.1:5173`, which matches the existing local CORS configuration, and runs Uvicorn using `backend\.venv\Scripts\python.exe` with `backend\main.py` as the application module. It supervises these direct processes to avoid leaving shell-wrapper processes running on shutdown. If port 5173 is already in use, stop the other local frontend process and retry. Press **Ctrl+C** once to stop the frontend and backend together. MySQL remains running.
+
+Open `http://127.0.0.1:5173`. FastAPI's interactive API documentation is at `http://localhost:8000/docs`.
+
+For manual startup or troubleshooting, run the backend from `backend`:
+
+```powershell
+Set-Location backend
 .\.venv\Scripts\Activate.ps1
 uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-In another terminal, start the frontend:
+In another terminal, run the existing frontend dev script:
 
 ```powershell
 Set-Location frontend
 npm run dev
 ```
-
-Open `http://localhost:5173`. FastAPI's interactive API documentation is at `http://localhost:8000/docs`.
 
 For a production frontend bundle, run `npm run build` in `frontend`; serve the generated `frontend/dist/` with your chosen static web server.
 

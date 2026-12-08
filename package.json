@@ -1,0 +1,12 @@
+{
+  "name": "business-listing-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "predev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\ensure-mysql.ps1",
+    "dev": "node scripts\\dev.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
